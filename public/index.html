@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedChain Pro | Hospital Blockchain System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="login-overlay" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg-color); z-index: 9999; display: flex; justify-content: center; align-items: center;">
+        <div class="form-container" style="width: 400px; text-align: center;">
+            <div class="nav-logo" style="margin-bottom: 20px; font-size: 2rem;">MEDCHAIN <span>PRO</span></div>
+            <p style="color: var(--text-muted); margin-bottom: 30px;">Login Sistem Manajemen RS</p>
+            <input type="text" id="login-username" placeholder="Username (admin / dokter1 / pasien1)" style="width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px; border: 1px solid var(--border);">
+            <input type="password" id="login-password" placeholder="Password (123)" style="width: 100%; padding: 12px; margin-bottom: 20px; border-radius: 8px; border: 1px solid var(--border);">
+            <button id="btn-login" class="btn-submit">Login ke Sistem</button>
+
+            <div style="margin-top: 25px; padding: 20px; background-color: #f8fafc; border-radius: 12px; border: 1px solid var(--border); text-align: left; font-size: 0.85rem; line-height: 1.6; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);">
+                <h4 style="margin-bottom: 12px; color: var(--text-main); font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    Informasi Akses Sistem
+                </h4>
+                <ul style="list-style: none; padding-left: 0; margin: 0;">
+                    <li style="margin-bottom: 10px; color: var(--text-muted); display: flex; align-items: flex-start; gap: 8px;">
+                        <span>🔐</span> <span><b>Admin</b> (<code>admin</code>): Akses penuh (Dashboard, Explorer, Registrasi, Finance).</span>
+                    </li>
+                    <li style="margin-bottom: 10px; color: var(--text-muted); display: flex; align-items: flex-start; gap: 8px;">
+                        <span>💉</span> <span><b>Dokter</b> (<code>dokter1</code>): Akses Registrasi, Input Data, & Eksekusi Smart Contract.</span>
+                    </li>
+                    <li style="color: var(--text-muted); display: flex; align-items: flex-start; gap: 8px;">
+                        <span>📄</span> <span><b>Pasien</b> (<code>pasien1</code>): Akses terbatas (Dashboard & Explorer Transparansi).</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <nav class="top-nav">
+        <div class="nav-logo">MEDCHAIN <span>PRO</span></div>
+        <ul class="nav-links">
+            <li><a href="#" class="nav-item active" data-target="dashboard">Dashboard</a></li>
+            <li><a href="#" class="nav-item" data-target="blockchain">Explorer</a></li>
+            <li><a href="#" class="nav-item" data-target="input-data">Registrasi Pasien</a></li>
+            <li><a href="#" class="nav-item" data-target="finance">Finance</a></li>
+            <li><a href="#" class="nav-item" data-target="network">Jaringan P2P</a></li>
+        </ul>
+        <div class="user-profile">
+            <div class="status-dot"></div>
+            <span id="user-display" style="margin-right: 15px;">Belum Login</span>
+            <button id="btn-logout" class="btn-logout" style="display: none;">Logout</button>
+        </div>
+    </nav>
+
+    <main class="content-wrapper">
+        <section id="dashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card"><h3>Total Blok</h3><p id="stat-blocks">0</p></div>
+                <div class="stat-card"><h3>Rekam Medis</h3><p id="stat-records">0</p></div>
+                <div class="stat-card"><h3>Koneksi Peer</h3><p id="stat-peers">0</p></div>
+                <div class="stat-card"><h3>Status Rantai</h3><p id="stat-integrity" style="color: #16ffb1;">Valid</p></div>
+            </div>
+
+            <div class="dashboard-main-grid" style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px; margin-top: 30px;">
+                <div class="table-container shadow-sm" style="background: var(--panel-bg); padding: 25px; border-radius: 16px; border: 1px solid var(--border);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h2 style="font-size: 1.1rem; font-weight: 700;">Rekam Medis Terbaru</h2>
+
+                        <div style="display: flex; gap: 15px; align-items: center;">
+                            <div>
+                                <label style="font-size: 0.85rem; color: var(--text-muted); margin-right: 8px;">Tampilkan:</label>
+                                <select id="limit-selector" onchange="renderRecentTable()" style="padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); font-size: 0.85rem;">
+                                    <option value="5">5 Data</option>
+                                    <option value="10" selected>10 Data</option>
+                                    <option value="25">25 Data</option>
+                                </select>
+                            </div>
+                            <a href="#" onclick="document.querySelector('[data-target=\'blockchain\']').click()" style="color: var(--primary); font-size: 0.85rem; font-weight: 600; text-decoration: none;">Lihat Semua →</a>
+                        </div>
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+                        <thead>
+                            <tr style="text-align: left; color: var(--text-muted); border-bottom: 1px solid var(--border);">
+                                <th style="padding: 12px 8px;">Blok</th>
+                                <th style="padding: 12px 8px;">Waktu</th>
+                                <th style="padding: 12px 8px;">Umur</th>
+                                <th style="padding: 12px 8px;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-patient-table"></tbody>
+                    </table>
+                </div>
+
+                <div class="summary-container" style="display: flex; flex-direction: column; gap: 20px;">
+                    <div style="background: var(--panel-bg); padding: 25px; border-radius: 16px; border: 1px solid var(--border);">
+                        <h3 style="font-size: 0.9rem; margin-bottom: 15px; color: var(--text-muted);">Klasifikasi Perawatan</h3>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>Rawat Inap</span><span id="count-inpatient" style="font-weight: 700; color: #ef4444;">0</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Rawat Jalan</span><span id="count-outpatient" style="font-weight: 700; color: #10b981;">0</span>
+                        </div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, var(--primary), #1d4ed8); padding: 25px; border-radius: 16px; color: white;">
+                        <h3 style="font-size: 0.9rem; margin-bottom: 5px; opacity: 0.9;">Keamanan Data</h3>
+                        <p style="font-size: 0.8rem; opacity: 0.8;">Seluruh rekam medis dilindungi Smart Contract dan ECDSA.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="blockchain" class="tab-content">
+            <div class="explorer-layout">
+                <div class="chain-panel">
+                    <div class="header"><h2>Rantai Blok Terkini</h2></div>
+                    <div id="chainContainer" class="chain-list"></div>
+                </div>
+                <div class="details-panel">
+                    <div class="details-header"><h2 style="color: var(--primary);">Inspeksi Kriptografi</h2><p>Klik blok untuk melihat validasi dan data Off-Chain.</p></div>
+                    <div id="blockDetails" class="block-details-card">
+                        <div class="empty-state">Pilih blok di panel kiri.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="input-data" class="tab-content">
+            <div class="form-container">
+                <h2 style="color: var(--primary);">Registrasi & Input Lab</h2>
+                <form id="patientForm" class="medical-form">
+                    <div class="form-grid">
+                        <div class="form-group"><label>Haematocrit</label><input type="number" step="0.1" name="HAEMATOCRIT" required></div>
+                        <div class="form-group"><label>Haemoglobin</label><input type="number" step="0.1" name="HAEMOGLOBINS" required></div>
+                        <div class="form-group"><label>Leucocyte</label><input type="number" step="0.1" name="LEUCOCYTE" required></div>
+                        <div class="form-group"><label>Age</label><input type="number" name="AGE" required></div>
+                        <div class="form-group"><label>Jenis Kelamin</label><select name="SEX"><option value="M">Laki-laki</option><option value="F">Perempuan</option></select></div>
+                        <div class="form-group"><label>Status Rawat</label><select name="SOURCE"><option value="in">Rawat Inap</option><option value="out">Rawat Jalan</option></select></div>
+                    </div>
+                    <button type="submit" class="btn-submit">Eksekusi Smart Contract & Amankan</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="finance" class="tab-content">
+            <div class="finance-subnav" style="margin-bottom: 30px; display: flex; gap: 20px; border-bottom: 1px solid var(--border); padding-bottom: 15px;">
+                <button class="sub-nav-btn active" data-sub="wallet">Wallet</button>
+                <button class="sub-nav-btn" data-sub="transactions">Transaksi Koin MED</button>
+                <button class="sub-nav-btn" data-sub="contracts">Smart Contract</button>
+            </div>
+
+            <div id="sub-wallet" class="sub-content active">
+                <div class="stats-grid" style="margin-bottom: 30px;">
+                    <div class="stat-card" style="border-left: 5px solid var(--primary);"><h3>Saldo Wallet (MED)</h3><p id="hosp-balance">0</p></div>
+                    <div class="stat-card"><h3>Total Pendapatan</h3><p id="hosp-income">0</p></div>
+                    <div class="stat-card"><h3>Mining Rewards</h3><p id="hosp-rewards">0</p></div>
+                    <div class="stat-card"><h3>Wallet Aktif</h3><p id="active-wallets">0</p></div>
+                </div>
+                <div class="table-container shadow-sm" style="background: var(--panel-bg); padding: 25px; border-radius: 16px; border: 1px solid var(--border);">
+                    <h2 style="margin-bottom: 20px; font-size: 1.1rem;">Daftar Patient Wallet</h2>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead><tr style="text-align: left; border-bottom: 1px solid var(--border);"><th style="padding: 12px;">Patient ID</th><th style="padding: 12px;">Wallet Address</th><th style="padding: 12px;">Balance (MED)</th></tr></thead>
+                        <tbody id="patient-wallet-table"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="sub-transactions" class="sub-content">
+                <div class="table-container shadow-sm" style="background: var(--panel-bg); padding: 25px; border-radius: 16px; border: 1px solid var(--border);">
+                    <h2 style="margin-bottom: 20px; font-size: 1.1rem;">Riwayat Transaksi MED</h2>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead><tr style="text-align: left; border-bottom: 1px solid var(--border);"><th style="padding: 12px;">TX ID</th><th style="padding: 12px;">From</th><th style="padding: 12px;">To</th><th style="padding: 12px;">Amount</th><th style="padding: 12px;">Type</th></tr></thead>
+                        <tbody id="tx-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="sub-contracts" class="sub-content">
+                <div class="table-container shadow-sm" style="background: var(--panel-bg); padding: 25px; border-radius: 16px; border: 1px solid var(--border);">
+                    <h2 style="margin-bottom: 20px; font-size: 1.1rem;">Log Mekanisme Smart Contract</h2>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+                        <thead><tr style="text-align: left; border-bottom: 1px solid var(--border);"><th style="padding: 12px;">Contract ID</th><th style="padding: 12px;">Status</th><th style="padding: 12px;">Condition</th><th style="padding: 12px;">Wallet ID</th><th style="padding: 12px;">Executed Date</th></tr></thead>
+                        <tbody id="sc-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="network" class="tab-content">
+            <div class="network-container">
+                <h2 style="color: var(--primary);">Node Jaringan Terhubung</h2>
+                <ul id="peerList" class="peer-list"></ul>
+            </div>
+        </section>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>
